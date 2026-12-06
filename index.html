@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MaksAI 3.2</title>
+<title>MaksAI 3.3</title>
 
 <style>
 :root {
@@ -113,11 +113,6 @@ body {
     border:1px solid var(--border);border-bottom-left-radius:4px
 }
 .message.error {border-color:#ff626266;color:#ffaaaa}
-.search-status {
-    color:#c6adff;font-size:12px;margin-bottom:10px;
-    animation:pulse 1.5s infinite
-}
-@keyframes pulse {50%{opacity:.45}}
 .sources {
     margin-top:14px;padding-top:12px;
     border-top:1px solid var(--border)
@@ -189,21 +184,21 @@ textarea::placeholder {color:#777b98}
     </div>
     <div class="sidebar-bottom">
         <span class="dot"></span>MaksAI сервер
-        <br><br>Версия 3.2.0
+        <br><br>Версия 3.3.0
     </div>
 </aside>
 
 <main class="main">
 <header class="topbar">
     <div class="topbar-title">Умный AI-помощник</div>
-    <div class="topbar-version">MAKSAI 3.2</div>
+    <div class="topbar-version">MAKSAI 3.3</div>
 </header>
 
 <section class="content">
     <div class="hero" id="hero">
         <div class="hero-label">✦ НОВОЕ ПОКОЛЕНИЕ ИСКУССТВЕННОГО ИНТЕЛЛЕКТА</div>
         <h1>Твой интеллект.<br><span class="gradient">Без границ.</span></h1>
-        <p>Привет! Я MaksAI 3.2.<br>Задавай вопросы, учись, создавай и исследуй новое.</p>
+        <p>Привет! Я MaksAI 3.3.<br>Задавай вопросы, учись, создавай и исследуй новое.</p>
     </div>
 
     <div class="features" id="features">
@@ -225,7 +220,7 @@ textarea::placeholder {color:#777b98}
             </div>
         </div>
     </div>
-    <div class="footer">MaksAI 3.2 · Powered by AI</div>
+    <div class="footer">MaksAI 3.3 · Powered by AI</div>
 </section>
 </main>
 </div>
@@ -304,8 +299,8 @@ function renderHistory() {
     history.forEach(item => {
         if (item.role === "assistant") {
             addAIMessage(item.content, item.sources);
-        } else {
-            addMessage(item.content, item.role);
+        } else if (item.role === "user") {
+            addMessage(item.content, "user");
         }
     });
 
@@ -313,6 +308,8 @@ function renderHistory() {
         document.getElementById("hero").style.display = "none";
         document.getElementById("features").style.display = "none";
     }
+
+    updateSearchButton();
 }
 
 function clearChat() {
@@ -324,10 +321,16 @@ function clearChat() {
     input.focus();
 }
 
+function updateSearchButton() {
+    searchToggle.classList.toggle("active", searchEnabled);
+    searchToggle.textContent = searchEnabled
+        ? "🌐 Поиск: ВКЛ"
+        : "🌐 Поиск: ВЫКЛ";
+}
+
 function toggleSearch() {
     searchEnabled = !searchEnabled;
-    searchToggle.classList.toggle("active", searchEnabled);
-    searchToggle.textContent = searchEnabled ? "🌐 Поиск: ВКЛ" : "🌐 Поиск: ВЫКЛ";
+    updateSearchButton();
 }
 
 function handleKey(event) {
@@ -344,6 +347,9 @@ async function sendMessage() {
     document.getElementById("hero").style.display = "none";
     document.getElementById("features").style.display = "none";
 
+    // Фиксируем настройки для конкретного запроса.
+    const requestSearchEnabled = searchEnabled;
+
     const previousHistory = history.slice(-20).map(item => ({
         role: item.role,
         content: item.content
@@ -357,11 +363,17 @@ async function sendMessage() {
     sendButton.disabled = true;
     sendButton.textContent = "Думаю...";
 
-    const loading = addMessage("MaksAI готовит ответ...", "ai");
+    const loading = addMessage(
+        requestSearchEnabled
+            ? "🌐 Проверяю, нужен ли интернет-поиск..."
+            : "🧠 MaksAI готовит ответ без интернета...",
+        "ai"
+    );
+
     let dots = 0;
     const searchTimer = setInterval(() => {
         dots = (dots + 1) % 4;
-        loading.textContent = searchEnabled
+        loading.textContent = requestSearchEnabled
             ? "🌐 MaksAI проверяет запрос и готовит ответ" + ".".repeat(dots)
             : "🧠 MaksAI готовит ответ" + ".".repeat(dots);
     }, 500);
@@ -372,7 +384,8 @@ async function sendMessage() {
             headers:{"Content-Type":"application/json"},
             body:JSON.stringify({
                 message:text,
-                history:previousHistory
+                history:previousHistory,
+                web_search:requestSearchEnabled
             })
         });
 
@@ -382,11 +395,15 @@ async function sendMessage() {
             throw new Error(data.detail || "Ошибка сервера");
         }
 
+        const reply = data.reply || "AI не вернул текст ответа.";
+
+        // Источники принимаются только от реально выполненного поиска.
+        const sources = data.web_search === true
+            ? (data.sources || [])
+            : [];
+
         clearInterval(searchTimer);
         loading.remove();
-
-        const reply = data.reply || "AI не вернул текст ответа.";
-        const sources = data.web_search && searchEnabled ? data.sources || [] : [];
 
         history.push({
             role:"assistant",
