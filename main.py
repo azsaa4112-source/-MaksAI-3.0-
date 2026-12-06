@@ -192,3 +192,49 @@ async def chat(data: ChatRequest):
             status_code=502,
             detail="Не удалось подключиться к AI-провайдеру"
         )
+
+class SearchRequest(BaseModel):
+    query: str
+
+
+@app.post("/api/search")
+async def search_web(request: SearchRequest):
+    api_key = os.getenv("TAVILY_API_KEY")
+
+    if not api_key:
+        raise HTTPException(
+            status_code=500,
+            detail="Tavily API key is not configured"
+        )
+
+    try:
+        async with httpx.AsyncClient(timeout=30) as client:
+            response = await client.post(
+                "https://api.tavily.com/search",
+                json={
+                    "api_key": api_key,
+                    "query": request.query,
+                    "search_depth": "basic",
+                    "max_results": 5
+                }
+            )
+
+            response.raise_for_status()
+            data = response.json()
+
+        return {
+            "results": [
+                {
+                    "title": item.get("title"),
+                    "url": item.get("url"),
+                    "content": item.get("content")
+                }
+                for item in data.get("results", [])
+            ]
+        }
+
+    except httpx.HTTPError:
+        raise HTTPException(
+            status_code=502,
+            detail="Internet search service is unavailable"
+        )
