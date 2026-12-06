@@ -1,0 +1,233 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MaksAI 3.0</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#080914;
+ color:#f5f5ff;
+ font-family:Arial,sans-serif;
+ min-height:100vh;
+ display:flex;
+}
+.sidebar{
+ width:250px;
+ background:#101222;
+ border-right:1px solid #252840;
+ padding:25px;
+}
+.logo{
+ font-size:26px;
+ font-weight:bold;
+ margin-bottom:55px;
+}
+.logo span{
+ color:#a27aff;
+}
+.new{
+ width:100%;
+ padding:14px;
+ border:1px solid #825aff;
+ background:#825aff20;
+ color:white;
+ border-radius:12px;
+ cursor:pointer;
+}
+.main{
+ flex:1;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ padding:25px;
+ background:
+ radial-gradient(ellipse at 50% 0%,#30205b 0%,transparent 55%);
+}
+.hero{
+ text-align:center;
+ max-width:700px;
+ margin-bottom:35px;
+}
+.hero h1{
+ font-size:clamp(38px,7vw,68px);
+ margin-bottom:15px;
+}
+.gradient{
+ background:linear-gradient(90deg,#bd8aff,#638dff,#50d9ff);
+ background-clip:text;
+ -webkit-background-clip:text;
+ color:transparent;
+}
+.hero p{
+ color:#999bb5;
+ line-height:1.7;
+}
+.chat{
+ width:100%;
+ max-width:750px;
+}
+.messages{
+ display:flex;
+ flex-direction:column;
+ gap:12px;
+ margin-bottom:15px;
+}
+.message{
+ padding:15px;
+ border-radius:15px;
+ line-height:1.6;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+}
+.user{
+ background:#6042a9;
+ align-self:flex-end;
+ max-width:85%;
+}
+.ai{
+ background:#171a2d;
+ border:1px solid #292d49;
+ align-self:flex-start;
+ max-width:85%;
+}
+.composer{
+ background:#15182a;
+ border:1px solid #7154bd;
+ border-radius:18px;
+ padding:12px;
+}
+textarea{
+ width:100%;
+ min-height:65px;
+ resize:vertical;
+ background:transparent;
+ border:0;
+ outline:0;
+ color:white;
+ font-size:15px;
+ padding:8px;
+}
+.bottom{
+ display:flex;
+ justify-content:flex-end;
+}
+button{
+ cursor:pointer;
+}
+.send{
+ padding:12px 22px;
+ color:white;
+ border:0;
+ border-radius:11px;
+ background:linear-gradient(110deg,#9259ff,#477dff);
+}
+.status{
+ color:#777d9c;
+ text-align:center;
+ font-size:12px;
+ margin-top:18px;
+}
+@media(max-width:700px){
+ .sidebar{display:none}
+ .main{padding:18px}
+}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+ <div class="logo">✦ Maks<span>AI</span></div>
+ <button class="new" onclick="clearChat()">+ Новый чат</button>
+ <p style="color:#9295ad;margin-top:35px">MAKSAI 3.0</p>
+ <p style="color:#9295ad;line-height:2;font-size:13px">
+  Умный чат<br>
+  Анализ файлов<br>
+  Голосовой режим<br>
+  AI-инструменты
+ </p>
+</aside>
+
+<main class="main">
+ <section class="hero" id="hero">
+  <h1>Твой интеллект.<br>
+   <span class="gradient">Без границ.</span>
+  </h1>
+  <p>
+   Добро пожаловать в MaksAI 3.0.
+   Новая платформа искусственного интеллекта.
+  </p>
+ </section>
+
+ <section class="chat">
+  <div class="messages" id="messages"></div>
+  <div class="composer">
+   <textarea id="input"
+    placeholder="Напиши сообщение MaksAI..."
+    onkeydown="handleKey(event)"></textarea>
+   <div class="bottom">
+    <button class="send" id="send" onclick="sendMessage()">
+     Отправить ↑
+    </button>
+   </div>
+  </div>
+  <div class="status" id="status">
+   MaksAI 3.0 · Серверная основа
+  </div>
+ </section>
+</main>
+
+<script>
+const input=document.getElementById("input");
+const messages=document.getElementById("messages");
+const send=document.getElementById("send");
+
+function addMessage(text,role){
+ const el=document.createElement("div");
+ el.className="message "+role;
+ el.textContent=text;
+ messages.appendChild(el);
+}
+
+function handleKey(event){
+ if(event.key==="Enter"&&!event.shiftKey){
+  event.preventDefault();
+  sendMessage();
+ }
+}
+
+async function sendMessage(){
+ const text=input.value.trim();
+ if(!text)return;
+
+ document.getElementById("hero").style.display="none";
+ addMessage(text,"user");
+ input.value="";
+ send.disabled=true;
+ send.textContent="Загрузка...";
+
+ try{
+  const response=await fetch("/api/status");
+  if(!response.ok)throw new Error("Сервер недоступен");
+  addMessage(
+   "Сервер MaksAI 3.0 работает. Подключение искусственного интеллекта будет следующим этапом разработки.",
+   "ai"
+  );
+ }catch(error){
+  addMessage("Ошибка: "+error.message,"ai");
+ }finally{
+  send.disabled=false;
+  send.textContent="Отправить ↑";
+ }
+}
+
+function clearChat(){
+ messages.innerHTML="";
+ document.getElementById("hero").style.display="";
+}
+</script>
+</body>
+</html>
