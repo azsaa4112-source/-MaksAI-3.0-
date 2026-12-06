@@ -1,9 +1,12 @@
 
 import os
 from pathlib import Path
+from typing import Literal
 
-from fastapi import FastAPI
+import httpx
+from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse
+from pydantic import BaseModel, Field
 
 app = FastAPI(
     title="MaksAI 3.0",
@@ -11,18 +14,54 @@ app = FastAPI(
 )
 
 BASE_DIR = Path(__file__).resolve().parent
-INDEX_FILE = BASE_DIR / "index.html"
+
+API_KEY = os.getenv("AI_API_KEY", "")
+API_URL = os.getenv(
+    "AI_API_URL",
+    "https://api.groq.com/openai/v1/chat/completions"
+)
+AI_MODEL = os.getenv(
+    "AI_MODEL",
+    "openai/gpt-oss-20b"
+)
+
+SYSTEM_PROMPT = """
+Ты MaksAI 3.0 — профессиональный искусственный интеллект.
+
+Твои правила:
+1. Отвечай на русском языке, если пользователь не просит другой язык.
+2. Будь дружелюбным, умным и внимательным.
+3. Объясняй сложные вещи простыми словами.
+4. Для программирования предоставляй рабочие примеры кода.
+5. Не выдумывай факты и честно признавай неопределённость.
+6. Используй историю переписки для понимания контекста.
+7. Не утверждай, что у тебя есть функции, которые не подключены.
+"""
+
+
+class ChatMessage(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(min_length=1, max_length=12000)
+
+
+class ChatRequest(BaseModel):
+    message: str = Field(min_length=1, max_length=12000)
+    history: list[ChatMessage] = Field(default_factory=list)
 
 
 @app.get("/", response_class=HTMLResponse)
 async def home():
-    if not INDEX_FILE.exists():
-        return HTMLResponse(
-            "<h1>MaksAI 3.0</h1><p>index.html not found</p>",
-            status_code=500
+    page = BASE_DIR / "index.html"
+
+    if not page.exists():
+        raise HTTPException(
+            status_code=500,
+            detail="Файл index.html не найден"
         )
 
-    return INDEX_FILE.read_text(encoding="utf-8")
+    return HTMLResponse(
+        page.read_text(encoding="utf-8")
+    )
 
 
 @app.get("/health")
@@ -38,6 +77,118 @@ async def health():
 async def api_status():
     return {
         "server": "online",
-        "ai": "not_connected_yet",
+        "ai_configured": bool(API_KEY),
+        "model": AI_MODEL,
         "version": "3.0.0"
     }
+
+
+@app.post("/api/chat")
+async def chat(data: ChatRequest):
+
+    if not API_KEY:
+        raise HTTPException(
+            status_code=503,
+            detail="API-ключ не настроен в Render Environment"
+        )
+
+    message = data.message.strip()
+
+    if not message:
+        raise HTTPException(
+            status_code=400,
+            detail="Сообщение не может быть пустым"
+        )
+
+    messages = [
+        {
+            "role": "system",
+            "content": SYSTEM_PROMPT
+        }
+    ]
+
+    # Добавляем предыдущие сообщения
+    for item in data.history[-20:]:
+        messages.append({
+            "role": item.role,
+            "content": item.content
+        })
+
+    # Текущее сообщение
+    messages.append({
+        "role": "user",
+        "content": message
+    })
+
+    payload = {
+        "model": AI_MODEL,
+        "messages": messages,
+        "temperature": 0.7,
+        "max_tokens": 2048
+    }
+
+    try:
+        async with httpx.AsyncClient(
+            timeout=httpx.Timeout(90.0)
+        ) as client:
+
+            response = await client.post(
+                API_URL,
+                json=payload,
+                headers={
+                    "Authorization": f"Bearer {API_KEY}",
+                    "Content-Type": "application/json"
+                }
+            )
+
+            response.raise_for_status()
+            result = response.json()
+
+        answer = result["choices"][0]["message"]["content"]
+
+        if not isinstance(answer, str) or not answer.strip():
+            raise HTTPException(
+                status_code=502,
+                detail="AI вернул пустой ответ"
+            )
+
+        return {
+            "reply": answer.strip(),
+            "model": AI_MODEL
+        }
+
+    except httpx.TimeoutException:
+        raise HTTPException(
+            status_code=504,
+            detail="AI слишком долго отвечает. Попробуй ещё раз."
+        )
+
+    except httpx.HTTPStatusError as error:
+
+        status = error.response.status_code
+
+        if status == 401:
+            detail = "Неверный API-ключ Groq"
+
+        elif status == 429:
+            detail = "Превышен лимит запросов Groq"
+
+        elif status == 400:
+            detail = "Groq отклонил запрос. Проверь название модели."
+
+        else:
+            detail = f"Ошибка AI-провайдера: HTTP {status}"
+
+        raise HTTPException(
+            status_code=502,
+            detail=detail
+        )
+
+    except HTTPException:
+        raise
+
+    except Exception:
+        raise HTTPException(
+            status_code=502,
+            detail="Не удалось подключиться к AI-провайдеру"
+        )
