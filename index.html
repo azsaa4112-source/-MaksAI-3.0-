@@ -4,230 +4,642 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>MaksAI 3.0</title>
+
 <style>
-*{box-sizing:border-box}
-body{
- margin:0;
- background:#080914;
- color:#f5f5ff;
- font-family:Arial,sans-serif;
- min-height:100vh;
- display:flex;
+:root {
+    --bg: #080914;
+    --panel: #111426;
+    --border: #292d48;
+    --purple: #9565ff;
+    --blue: #477dff;
+    --text: #f5f5ff;
+    --muted: #9295ad;
 }
-.sidebar{
- width:250px;
- background:#101222;
- border-right:1px solid #252840;
- padding:25px;
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
 }
-.logo{
- font-size:26px;
- font-weight:bold;
- margin-bottom:55px;
+
+body {
+    min-height: 100vh;
+    background:
+        radial-gradient(ellipse at 20% 0%, #29164d 0%, transparent 40%),
+        radial-gradient(ellipse at 90% 90%, #14254d 0%, transparent 40%),
+        var(--bg);
+    color: var(--text);
+    font-family: Arial, sans-serif;
 }
-.logo span{
- color:#a27aff;
+
+.app {
+    display: flex;
+    min-height: 100vh;
 }
-.new{
- width:100%;
- padding:14px;
- border:1px solid #825aff;
- background:#825aff20;
- color:white;
- border-radius:12px;
- cursor:pointer;
+
+.sidebar {
+    width: 255px;
+    flex-shrink: 0;
+    padding: 25px 18px;
+    background: rgba(12, 14, 30, .95);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
 }
-.main{
- flex:1;
- display:flex;
- flex-direction:column;
- align-items:center;
- justify-content:center;
- padding:25px;
- background:
- radial-gradient(ellipse at 50% 0%,#30205b 0%,transparent 55%);
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+    margin-bottom: 40px;
 }
-.hero{
- text-align:center;
- max-width:700px;
- margin-bottom:35px;
+
+.logo span {
+    color: #a68aff;
 }
-.hero h1{
- font-size:clamp(38px,7vw,68px);
- margin-bottom:15px;
+
+.logo-icon {
+    color: #bca3ff;
+    margin-right: 5px;
 }
-.gradient{
- background:linear-gradient(90deg,#bd8aff,#638dff,#50d9ff);
- background-clip:text;
- -webkit-background-clip:text;
- color:transparent;
+
+.new-chat {
+    padding: 14px;
+    border-radius: 12px;
+    border: 1px solid #825aff88;
+    background: #825aff20;
+    color: white;
+    cursor: pointer;
+    margin-bottom: 35px;
+    font-size: 14px;
 }
-.hero p{
- color:#999bb5;
- line-height:1.7;
+
+.new-chat:hover {
+    background: #825aff40;
 }
-.chat{
- width:100%;
- max-width:750px;
+
+.side-title {
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    margin-bottom: 16px;
 }
-.messages{
- display:flex;
- flex-direction:column;
- gap:12px;
- margin-bottom:15px;
+
+.side-info {
+    color: #aeb0c7;
+    line-height: 2.4;
+    font-size: 13px;
 }
-.message{
- padding:15px;
- border-radius:15px;
- line-height:1.6;
- white-space:pre-wrap;
- overflow-wrap:anywhere;
+
+.sidebar-bottom {
+    margin-top: auto;
+    border-top: 1px solid var(--border);
+    padding-top: 18px;
+    color: var(--muted);
+    font-size: 12px;
 }
-.user{
- background:#6042a9;
- align-self:flex-end;
- max-width:85%;
+
+.dot {
+    display: inline-block;
+    height: 8px;
+    width: 8px;
+    background: #49e5a1;
+    border-radius: 50%;
+    margin-right: 7px;
 }
-.ai{
- background:#171a2d;
- border:1px solid #292d49;
- align-self:flex-start;
- max-width:85%;
+
+.main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
 }
-.composer{
- background:#15182a;
- border:1px solid #7154bd;
- border-radius:18px;
- padding:12px;
+
+.topbar {
+    height: 70px;
+    padding: 0 30px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #10122277;
 }
-textarea{
- width:100%;
- min-height:65px;
- resize:vertical;
- background:transparent;
- border:0;
- outline:0;
- color:white;
- font-size:15px;
- padding:8px;
+
+.topbar-title {
+    font-size: 14px;
+    font-weight: bold;
 }
-.bottom{
- display:flex;
- justify-content:flex-end;
+
+.topbar-version {
+    font-size: 11px;
+    color: #b69aff;
+    border: 1px solid #805bff55;
+    padding: 8px 12px;
+    border-radius: 30px;
 }
-button{
- cursor:pointer;
+
+.content {
+    width: 100%;
+    max-width: 900px;
+    margin: auto;
+    padding: 35px 22px 20px;
+    min-height: calc(100vh - 70px);
+    display: flex;
+    flex-direction: column;
 }
-.send{
- padding:12px 22px;
- color:white;
- border:0;
- border-radius:11px;
- background:linear-gradient(110deg,#9259ff,#477dff);
+
+.hero {
+    text-align: center;
+    margin: 50px 0 40px;
 }
-.status{
- color:#777d9c;
- text-align:center;
- font-size:12px;
- margin-top:18px;
+
+.hero-label {
+    display: inline-block;
+    padding: 9px 16px;
+    border: 1px solid #9565ff66;
+    background: #9565ff18;
+    color: #c6adff;
+    border-radius: 30px;
+    font-size: 11px;
+    margin-bottom: 22px;
 }
-@media(max-width:700px){
- .sidebar{display:none}
- .main{padding:18px}
+
+.hero h1 {
+    font-size: clamp(38px, 6vw, 65px);
+    letter-spacing: -2px;
+    line-height: 1.1;
+    margin-bottom: 20px;
+}
+
+.gradient {
+    background: linear-gradient(90deg, #c18cff, #718bff, #5ce0ff);
+    color: transparent;
+    background-clip: text;
+    -webkit-background-clip: text;
+}
+
+.hero p {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.features {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 35px;
+}
+
+.feature {
+    padding: 17px 10px;
+    background: #ffffff08;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    text-align: center;
+}
+
+.feature-icon {
+    font-size: 23px;
+    margin-bottom: 10px;
+}
+
+.feature h3 {
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+
+.feature p {
+    color: var(--muted);
+    font-size: 10px;
+}
+
+.messages {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.message {
+    max-width: 85%;
+    padding: 15px 18px;
+    border-radius: 16px;
+    line-height: 1.7;
+    font-size: 14px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.message.user {
+    align-self: flex-end;
+    background: linear-gradient(120deg, #7446dc, #4168d9);
+    border-bottom-right-radius: 4px;
+}
+
+.message.ai {
+    align-self: flex-start;
+    background: #171a2d;
+    border: 1px solid var(--border);
+    border-bottom-left-radius: 4px;
+}
+
+.message.error {
+    border-color: #ff626266;
+    color: #ffaaaa;
+}
+
+.composer {
+    margin-top: auto;
+    background: #15182a;
+    border: 1px solid #8e69ff88;
+    border-radius: 18px;
+    padding: 14px;
+    box-shadow: 0 0 35px #7652ff15;
+}
+
+textarea {
+    width: 100%;
+    min-height: 65px;
+    max-height: 180px;
+    resize: vertical;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: white;
+    font-size: 14px;
+    padding: 7px;
+    font-family: inherit;
+}
+
+textarea::placeholder {
+    color: #777b98;
+}
+
+.composer-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.clear {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 11px 14px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.send {
+    background: linear-gradient(110deg, #9259ff, #4d7bff);
+    color: white;
+    border: none;
+    padding: 12px 23px;
+    border-radius: 11px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.send:disabled {
+    opacity: .5;
+    cursor: wait;
+}
+
+.footer {
+    color: #777b91;
+    text-align: center;
+    font-size: 11px;
+    padding: 18px;
+}
+
+@media(max-width: 800px) {
+    .sidebar {
+        display: none;
+    }
+
+    .content {
+        padding: 20px 14px;
+    }
+
+    .features {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .topbar {
+        padding: 0 17px;
+    }
+
+    .hero {
+        margin: 35px 0;
+    }
+}
+
+@media(max-width: 480px) {
+    .message {
+        max-width: 95%;
+    }
+
+    .hero h1 {
+        letter-spacing: -1px;
+    }
 }
 </style>
 </head>
+
 <body>
+
+<div class="app">
+
 <aside class="sidebar">
- <div class="logo">✦ Maks<span>AI</span></div>
- <button class="new" onclick="clearChat()">+ Новый чат</button>
- <p style="color:#9295ad;margin-top:35px">MAKSAI 3.0</p>
- <p style="color:#9295ad;line-height:2;font-size:13px">
-  Умный чат<br>
-  Анализ файлов<br>
-  Голосовой режим<br>
-  AI-инструменты
- </p>
+
+    <div class="logo">
+        <span class="logo-icon">✦</span>
+        Maks<span>AI</span>
+    </div>
+
+    <button class="new-chat" onclick="clearChat()">
+        + Новый диалог
+    </button>
+
+    <div class="side-title">ВОЗМОЖНОСТИ</div>
+
+    <div class="side-info">
+        ✦ Умный AI-чат<br>
+        ✦ Помощь с программированием<br>
+        ✦ Создание текстов<br>
+        ✦ Генерация идей<br>
+        ✦ Ответы на вопросы
+    </div>
+
+    <div class="sidebar-bottom">
+        <span class="dot"></span>
+        MaksAI сервер
+        <br><br>
+        Версия 3.0.0
+    </div>
+
 </aside>
 
 <main class="main">
- <section class="hero" id="hero">
-  <h1>Твой интеллект.<br>
-   <span class="gradient">Без границ.</span>
-  </h1>
-  <p>
-   Добро пожаловать в MaksAI 3.0.
-   Новая платформа искусственного интеллекта.
-  </p>
- </section>
 
- <section class="chat">
-  <div class="messages" id="messages"></div>
-  <div class="composer">
-   <textarea id="input"
-    placeholder="Напиши сообщение MaksAI..."
-    onkeydown="handleKey(event)"></textarea>
-   <div class="bottom">
-    <button class="send" id="send" onclick="sendMessage()">
-     Отправить ↑
-    </button>
-   </div>
-  </div>
-  <div class="status" id="status">
-   MaksAI 3.0 · Серверная основа
-  </div>
- </section>
+    <header class="topbar">
+        <div class="topbar-title">Умный AI-помощник</div>
+        <div class="topbar-version">MAKSAI 3.0</div>
+    </header>
+
+    <section class="content">
+
+        <div class="hero" id="hero">
+            <div class="hero-label">
+                ✦ НОВОЕ ПОКОЛЕНИЕ ИСКУССТВЕННОГО ИНТЕЛЛЕКТА
+            </div>
+
+            <h1>
+                Твой интеллект.<br>
+                <span class="gradient">Без границ.</span>
+            </h1>
+
+            <p>
+                Привет! Я MaksAI 3.0.<br>
+                Задавай вопросы, учись, создавай и исследуй новое.
+            </p>
+        </div>
+
+        <div class="features" id="features">
+
+            <div class="feature">
+                <div class="feature-icon">🧠</div>
+                <h3>Умный чат</h3>
+                <p>AI-ответы</p>
+            </div>
+
+            <div class="feature">
+                <div class="feature-icon">💻</div>
+                <h3>Программирование</h3>
+                <p>Помощь с кодом</p>
+            </div>
+
+            <div class="feature">
+                <div class="feature-icon">⚡</div>
+                <h3>Идеи</h3>
+                <p>Творчество</p>
+            </div>
+
+            <div class="feature">
+                <div class="feature-icon">🌐</div>
+                <h3>Общение</h3>
+                <p>Ответы и знания</p>
+            </div>
+
+        </div>
+
+        <div class="messages" id="messages"></div>
+
+        <div class="composer">
+
+            <textarea
+                id="input"
+                placeholder="Напиши сообщение MaksAI..."
+                onkeydown="handleKey(event)"
+            ></textarea>
+
+            <div class="composer-bottom">
+
+                <button class="clear" onclick="clearChat()">
+                    Очистить
+                </button>
+
+                <button
+                    class="send"
+                    id="send"
+                    onclick="sendMessage()"
+                >
+                    Отправить ↑
+                </button>
+
+            </div>
+
+        </div>
+
+        <div class="footer">
+            MaksAI 3.0 · Powered by AI
+        </div>
+
+    </section>
+
 </main>
+</div>
 
 <script>
-const input=document.getElementById("input");
-const messages=document.getElementById("messages");
-const send=document.getElementById("send");
+const input = document.getElementById("input");
+const messagesBox = document.getElementById("messages");
+const sendButton = document.getElementById("send");
 
-function addMessage(text,role){
- const el=document.createElement("div");
- el.className="message "+role;
- el.textContent=text;
- messages.appendChild(el);
+let history = [];
+
+try {
+    history = JSON.parse(
+        localStorage.getItem("maksai3_history") || "[]"
+    );
+
+    if (!Array.isArray(history)) {
+        history = [];
+    }
+} catch {
+    history = [];
 }
 
-function handleKey(event){
- if(event.key==="Enter"&&!event.shiftKey){
-  event.preventDefault();
-  sendMessage();
- }
+
+function saveHistory() {
+    localStorage.setItem(
+        "maksai3_history",
+        JSON.stringify(history)
+    );
 }
 
-async function sendMessage(){
- const text=input.value.trim();
- if(!text)return;
 
- document.getElementById("hero").style.display="none";
- addMessage(text,"user");
- input.value="";
- send.disabled=true;
- send.textContent="Загрузка...";
+function addMessage(text, role) {
+    const element = document.createElement("div");
 
- try{
-  const response=await fetch("/api/status");
-  if(!response.ok)throw new Error("Сервер недоступен");
-  addMessage(
-   "Сервер MaksAI 3.0 работает. Подключение искусственного интеллекта будет следующим этапом разработки.",
-   "ai"
-  );
- }catch(error){
-  addMessage("Ошибка: "+error.message,"ai");
- }finally{
-  send.disabled=false;
-  send.textContent="Отправить ↑";
- }
+    element.className = "message " + role;
+    element.textContent = text;
+
+    messagesBox.appendChild(element);
+
+    element.scrollIntoView({
+        behavior: "smooth",
+        block: "end"
+    });
+
+    return element;
 }
 
-function clearChat(){
- messages.innerHTML="";
- document.getElementById("hero").style.display="";
+
+function renderHistory() {
+    history.forEach(item => {
+        addMessage(item.content, item.role);
+    });
+
+    if (history.length > 0) {
+        document.getElementById("hero").style.display = "none";
+        document.getElementById("features").style.display = "none";
+    }
 }
+
+
+function clearChat() {
+    history = [];
+    saveHistory();
+
+    messagesBox.innerHTML = "";
+
+    document.getElementById("hero").style.display = "";
+    document.getElementById("features").style.display = "";
+
+    input.focus();
+}
+
+
+function handleKey(event) {
+    if (
+        event.key === "Enter" &&
+        !event.shiftKey
+    ) {
+        event.preventDefault();
+        sendMessage();
+    }
+}
+
+
+async function sendMessage() {
+
+    const text = input.value.trim();
+
+    if (!text || sendButton.disabled) {
+        return;
+    }
+
+    document.getElementById("hero").style.display = "none";
+    document.getElementById("features").style.display = "none";
+
+    // Сохраняем предыдущую историю до добавления нового вопроса
+    const previousHistory = history.slice(-20);
+
+    history.push({
+        role: "user",
+        content: text
+    });
+
+    addMessage(text, "user");
+    saveHistory();
+
+    input.value = "";
+
+    sendButton.disabled = true;
+    sendButton.textContent = "Думаю...";
+
+    const loading = addMessage(
+        "MaksAI готовит ответ...",
+        "ai"
+    );
+
+    try {
+
+        const response = await fetch("/api/chat", {
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+                message: text,
+                history: previousHistory
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.detail || "Ошибка сервера"
+            );
+        }
+
+        loading.remove();
+
+        history.push({
+            role: "assistant",
+            content: data.reply
+        });
+
+        addMessage(data.reply, "ai");
+        saveHistory();
+
+    } catch (error) {
+
+        loading.remove();
+
+        addMessage(
+            "Ошибка: " + error.message,
+            "error"
+        );
+
+    } finally {
+
+        sendButton.disabled = false;
+        sendButton.textContent = "Отправить ↑";
+
+        input.focus();
+    }
+}
+
+
+renderHistory();
 </script>
+
 </body>
 </html>
